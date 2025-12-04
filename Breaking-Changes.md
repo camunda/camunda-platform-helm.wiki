@@ -23,3 +23,11 @@ A more nuanced discussion arises with unstructured fields, such as mponent>.env.
 From a versioning and stability standpoint, this scenario does not constitute a breaking change in the Helm chart’s API. The core capability—the ability to define environment variable overrides—remains stable. However, the functional outcome in the application layer may differ, and if that behavior deviates from expectations, it should be treated as a bug, not a breaking API change.
 
 Framing stability in this way helps maintain consistency in the Camunda Helm Chart release process, ensuring that users can rely on values.yaml as the stable interface while understanding the inherent risks of unstructured overrides and Helm’s limitations in validating them.
+
+## Breaking Change Policy for Helm Charts
+
+Breaking changes are permitted in alpha Helm charts, as these charts are explicitly designated for development and early testing purposes. Their APIs are not guaranteed to remain stable between releases.
+
+For released Helm charts, breaking changes are not permitted as part of regular updates. Changes to the values.yaml schema, configuration structure, or rendering logic must be backward compatible to protect users relying on upgrade stability.
+
+An exception applies only when introducing a critical fix for a major bug—that is, when not performing the change would leave users in a broken or insecure state. In such rare cases, the breaking change must be clearly documented in the release notes, migration guidance provided, and major versioning rules followed.
