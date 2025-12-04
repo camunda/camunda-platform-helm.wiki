@@ -5,13 +5,13 @@ In the context of the Camunda Helm Chart, the same concept applies but with a di
 
 Typical classifications include:
 
-    Feature: Introducing a new, optional field in values.yaml that extends functionality without altering existing behavior.
-    Example: Adding a new configurable section for metrics or a new environment variable toggle.
+- Feature: Introducing a new, optional field in values.yaml that extends functionality without altering existing behavior.
+    - Example: Adding a new configurable section for metrics or a new environment variable toggle.
 
-    Breaking Change: Removing or renaming a previously defined field, or altering its semantics in a way that requires user intervention to upgrade.
-    Example: Deprecating an existing values.yaml key without providing backward compatibility.
+- Breaking Change: Removing or renaming a previously defined field, or altering its semantics in a way that requires user intervention to upgrade.
+    - Example: Deprecating an existing values.yaml key without providing backward compatibility.
 
-    Bug: A defect that requires users to apply temporary mitigations—such as adding a specific environment variable or custom override—to maintain expected behavior.
+- Bug: A defect that requires users to apply temporary mitigations—such as adding a specific environment variable or custom override—to maintain expected behavior.
 
 A more nuanced discussion arises with unstructured fields, such as mponent>.env. These allow users to inject arbitrary environment variables into the Camunda platform components (e.g., Operate, Tasklist, or Zeebe). Because these overrides fall outside Helm’s awareness or validation scope, they introduce a level of variability that can affect upgrade stability. For example, if a user overrides an environment variable to work around a previous limitation and a subsequent Helm chart update or upstream Camunda release resolves that limitation internally, the existing override may conflict with the new behavior.
 
