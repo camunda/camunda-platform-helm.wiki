@@ -1,3 +1,6 @@
+# WIP
+This document is a work in progress
+
 # Camunda Helm chart repo wiki
 
 This page targets the wiki related to Camunda Helm chart internals like workflows,
