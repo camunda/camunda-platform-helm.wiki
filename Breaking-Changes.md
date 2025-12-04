@@ -30,4 +30,8 @@ Breaking changes are permitted in alpha Helm charts, as these charts are explici
 
 For released Helm charts, breaking changes are not permitted as part of regular updates. Changes to the values.yaml schema, configuration structure, or rendering logic must be backward compatible to protect users relying on upgrade stability.
 
-An exception applies only when introducing a critical fix for a major bug—that is, when not performing the change would leave users in a broken or insecure state. In such rare cases, the breaking change must be clearly documented in the release notes, migration guidance provided, and major versioning rules followed.
+An exception applies only when introducing a critical fix for a major bug—that is, when not performing the change would leave users in a severe broken or insecure state. In such rare cases, the breaking change must be aligned prior to with all stakeholders (PM, other stakeholder teams, ...) and:
+1. Clearly marked as breaking in the issue and PR
+1. Documented and visible in the release notes
+1. Informed and added to the migration guidance
+1. Major versioning rules must be followed
