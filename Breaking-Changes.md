@@ -18,7 +18,7 @@ In the context of the Camunda Helm Chart, the same concept applies but with a di
 
 ## Unstructured Fields
 
-A more nuanced discussion arises with unstructured fields, such as mponent>.env. These allow users to inject arbitrary environment variables into the Camunda platform components (e.g., Operate, Tasklist, or Zeebe). Because these overrides fall outside Helm’s awareness or validation scope, they introduce a level of variability that can affect upgrade stability. For example, if a user overrides an environment variable to work around a previous limitation and a subsequent Helm chart update or upstream Camunda release resolves that limitation internally, the existing override may conflict with the new behavior.
+A more nuanced discussion arises with unstructured fields, such as <component>.env. These allow users to inject arbitrary environment variables into the Camunda platform components (e.g., Operate, Tasklist, or Zeebe). Because these overrides fall outside Helm’s awareness or validation scope, they introduce a level of variability that can affect upgrade stability. For example, if a user overrides an environment variable to work around a previous limitation and a subsequent Helm chart update or upstream Camunda release resolves that limitation internally, the existing override may conflict with the new behavior.
 
 From a versioning and stability standpoint, this scenario does not constitute a breaking change in the Helm chart’s API. The core capability—the ability to define environment variable overrides—remains stable. However, the functional outcome in the application layer may differ, and if that behavior deviates from expectations, it should be treated as a bug, not a breaking API change.
 
