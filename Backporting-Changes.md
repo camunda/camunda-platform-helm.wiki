@@ -22,7 +22,7 @@ Certain changes must not be backported to stable or released Helm Charts, as the
 - Breaking Changes: Any modification that requires user intervention, alters the stable API surface, or violates backward compatibility must never be included in a backport.
 
 
-## General Guidance
+# General Guidance
 
 Backports must be minimal and focused on corrective action. Prefer smaller PRs targeting specific issues.
 
