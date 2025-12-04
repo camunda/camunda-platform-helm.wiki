@@ -1,9 +1,20 @@
 # WIP
-The concept of a “Breaking change” is dependent on the idea of a “stable api”. In typical HTTP REST API development, the stable api represents the format of the json inputs producing the same outputs, and a breaking change would be anything that requires the inputs to change. In the helm chart, the stable api is represented by the values.yaml input for structured fields, and the output is the rendered kubernetes manifests.
+The concept of a breaking change is closely tied to the notion of a stable API—that is, a defined interface whose inputs and outputs are expected to behave consistently across versions. In traditional HTTP REST API design, the stable API is the contract between clients and servers: identical JSON inputs should yield the same outputs. A breaking change occurs when this contract is violated, such as when clients must modify their requests because field names, types, or required parameters have changed.
 
-Examples:
-A new values.yaml option is added that is optional to define => feature
-An already released helm chart values.yaml option is removed => Breaking change
-Users needing to set a new environment variable as a mitigation for a bug => bug
+In the context of the Camunda Helm Chart, the same concept applies but with a different kind of interface. Here, the stable API is represented by the values.yaml file. This file defines structured configuration fields that, when processed through Helm’s templating engine, render deterministic Kubernetes manifests. Any modification that changes how user-provided values in values.yaml map to rendered manifests can be considered in terms of stability and compatibility.
 
-There is some nuance when dealing with unstructured fields like `<component>.env`. Overriding environment variables comes with risk that something will break during a patch release. This is unavoidable simply because we cannot account for every possible option being overridden. In the concept of a stable api, consider what the functionality of the key is. The env key allows for setting extra environment variables for overrides. If a new helm bugfix breaks a currently-used mitigation or makes that mitigation obsolete, it’s still possible to override environment variables, even if the functionality within the app may error out as a result (which would be a bug, not a breaking change). 
+Typical classifications include:
+
+    Feature: Introducing a new, optional field in values.yaml that extends functionality without altering existing behavior.
+    Example: Adding a new configurable section for metrics or a new environment variable toggle.
+
+    Breaking Change: Removing or renaming a previously defined field, or altering its semantics in a way that requires user intervention to upgrade.
+    Example: Deprecating an existing values.yaml key without providing backward compatibility.
+
+    Bug: A defect that requires users to apply temporary mitigations—such as adding a specific environment variable or custom override—to maintain expected behavior.
+
+A more nuanced discussion arises with unstructured fields, such as mponent>.env. These allow users to inject arbitrary environment variables into the Camunda platform components (e.g., Operate, Tasklist, or Zeebe). Because these overrides fall outside Helm’s awareness or validation scope, they introduce a level of variability that can affect upgrade stability. For example, if a user overrides an environment variable to work around a previous limitation and a subsequent Helm chart update or upstream Camunda release resolves that limitation internally, the existing override may conflict with the new behavior.
+
+From a versioning and stability standpoint, this scenario does not constitute a breaking change in the Helm chart’s API. The core capability—the ability to define environment variable overrides—remains stable. However, the functional outcome in the application layer may differ, and if that behavior deviates from expectations, it should be treated as a bug, not a breaking API change.
+
+Framing stability in this way helps maintain consistency in the Camunda Helm Chart release process, ensuring that users can rely on values.yaml as the stable interface while understanding the inherent risks of unstructured overrides and Helm’s limitations in validating them.
