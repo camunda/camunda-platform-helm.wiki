@@ -1,9 +1,11 @@
 # WIP
+
+## Defining a Breaking Change
 The concept of a breaking change is closely tied to the notion of a stable API—that is, a defined interface whose inputs and outputs are expected to behave consistently across versions. In traditional HTTP REST API design, the stable API is the contract between clients and servers: identical JSON inputs should yield the same outputs. A breaking change occurs when this contract is violated, such as when clients must modify their requests because field names, types, or required parameters have changed.
 
 In the context of the Camunda Helm Chart, the same concept applies but with a different kind of interface. Here, the stable API is represented by the values.yaml file. This file defines structured configuration fields that, when processed through Helm’s templating engine, render deterministic Kubernetes manifests. Any modification that changes how user-provided values in values.yaml map to rendered manifests can be considered in terms of stability and compatibility.
 
-Typical classifications include:
+## Examples of Classifying Changes:
 
 - Feature: Introducing a new, optional field in values.yaml that extends functionality without altering existing behavior.
     - Example: Adding a new configurable section for metrics or a new environment variable toggle.
@@ -12,6 +14,8 @@ Typical classifications include:
     - Example: Deprecating an existing values.yaml key without providing backward compatibility.
 
 - Bug: A defect that requires users to apply temporary mitigations—such as adding a specific environment variable or custom override—to maintain expected behavior.
+
+## Unstructured Fields
 
 A more nuanced discussion arises with unstructured fields, such as mponent>.env. These allow users to inject arbitrary environment variables into the Camunda platform components (e.g., Operate, Tasklist, or Zeebe). Because these overrides fall outside Helm’s awareness or validation scope, they introduce a level of variability that can affect upgrade stability. For example, if a user overrides an environment variable to work around a previous limitation and a subsequent Helm chart update or upstream Camunda release resolves that limitation internally, the existing override may conflict with the new behavior.
 
