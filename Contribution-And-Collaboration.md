@@ -39,3 +39,27 @@ Each contribution begins with a GitHub issue describing:
 
 ### Alignment and Pull Request (PR):
 Once agreed, the App team raises a PR referencing the issue. The Distro team participates during design review and functional validation stages to ensure chart consistency.
+
+## Contribution Policy
+1. Configuration Documentation
+
+Before adding or modifying any configuration in the Helm Chart, contributors must ensure the change is properly documented.
+
+- Ideally, the configuration property should already be reflected in the user documentation.
+- At minimum, a GitHub issue must describe the property clearly—its purpose, effect, default behavior, and any important constraints.
+
+This requirement serves as a hard contribution criterion. Self-Managed engineers review documentation clarity as part of the code review process. Through this step, reviewers also deepen understanding of how the application integrates with its Helm configuration.
+
+> [!NOTE]
+> Configuration values represent the main handover point between the application and the Helm Chart. Clear, accurate documentation ensures maintainability and shared understanding across teams.
+
+2. Pull Request Requirements
+
+Every pull request (PR) related to Helm Chart changes must adhere to the following checklist:
+
+- Linked issue: Every PR must reference a clearly described GitHub issue.
+- Unit tests: Changes should include or update corresponding unit tests where applicable.
+- Documentation updates: User or technical documentation must reflect configuration or behavior changes.
+- Passing CI: All CI checks must pass successfully before merge.
+- Code review: At least one formal review must be completed and approved.
+- Atomic changes: Aim for small, focused PRs that address a single issue or configuration change to simplify review and reduce merge complexity.
