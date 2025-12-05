@@ -13,6 +13,5 @@ tests, releases, etc. For the Camunda official docs, please check [Camunda 8 Sel
 
 
 # Topics
-- [Breaking Changes](https://github.com/camunda/camunda-platform-helm/wiki/Breaking-Changes)
 - [Backporting Changes](https://github.com/camunda/camunda-platform-helm/wiki/Backporting-Changes)
 - [Contribution and Collaboration](https://github.com/camunda/camunda-platform-helm/wiki/contribution-and-collaboration)
