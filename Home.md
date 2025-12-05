@@ -14,4 +14,5 @@ tests, releases, etc. For the Camunda official docs, please check [Camunda 8 Sel
 
 # Topics
 - [Contribution and Collaboration](https://github.com/camunda/camunda-platform-helm/wiki/contribution-and-collaboration)
+- [Breaking Changes](https://github.com/camunda/camunda-platform-helm/wiki/Breaking-Changes)
 - [Code Style](https://github.com/camunda/camunda-platform-helm/wiki/code-style)
