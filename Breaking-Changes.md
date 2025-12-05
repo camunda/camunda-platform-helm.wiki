@@ -35,3 +35,28 @@ An exception applies only when introducing a critical fix for a major bug—that
 1. Documented and visible in the release notes
 1. Informed and added to the migration guidance
 1. Major versioning rules must be followed
+
+## Communicating Breaking Changes
+
+When planning or introducing a breaking change in the Helm chart, follow this communication protocol:
+
+### Notify Dependent Teams
+
+Explicitly inform the following teams:
+
+* InfraEx Team
+
+* Engineering Core Foundations - include [@Chris](https://camunda.slack.com/team/U2T9EAW3D) on Slack.
+
+Wait for acknowledgment and confirmation of alignment from both teams before proceeding. These teams rely on the Helm charts for their testing processes, so coordination is mandatory.
+
+* Product Management - Post the change details in the [#team-self-managed-and-pm](https://camunda.slack.com/archives/C05H6R2DXUY) Slack channel to inform the Product Management team.
+
+### Broadcast General Awareness
+
+Once alignment is confirmed, post an FYI announcement in the following Slack channels to notify the wider engineering organization:
+
+- [#engineering](https://camunda.slack.com/archives/C01H4NG9XDY)
+- [#team-tech-gtm](https://camunda.slack.com/archives/C03N6LM5QVD)
+
+Ensure that all messages include a concise summary of the change, its impact, and expected timelines.
