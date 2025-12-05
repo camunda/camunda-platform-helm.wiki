@@ -10,7 +10,7 @@ This page targets the wiki related to Camunda Helm chart internals.
 - [Breaking Changes](https://github.com/camunda/camunda-platform-helm/wiki/Breaking-Changes)
 - [Code Style](https://github.com/camunda/camunda-platform-helm/wiki/code-style)
 
-## Purpose of the Camunda Helm Charts
+## Purpose of the Camunda Helm Chart
 
 The Camunda Helm Chart serves as the primary deployment mechanism for running Camunda on Kubernetes. It's purpose is to abstract the complexity of Kubernetes manifests and Camunda’s internal components, enabling users to perform installations and deployments with minimal Kubernetes expertise.
 
