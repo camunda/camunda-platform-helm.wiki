@@ -41,7 +41,7 @@ Each contribution begins with a GitHub issue describing:
 Once agreed, the App team raises a PR referencing the issue. The Distro team participates during design review and functional validation stages to ensure chart consistency.
 
 ## Contribution Policy
-1. Configuration Documentation
+### Configuration Documentation
 
 Before adding or modifying any configuration in the Helm Chart, contributors must ensure the change is properly documented.
 
@@ -53,7 +53,7 @@ This requirement serves as a hard contribution criterion. Self-Managed engineers
 > [!NOTE]
 > Configuration values represent the main handover point between the application and the Helm Chart. Clear, accurate documentation ensures maintainability and shared understanding across teams.
 
-2. Pull Request Requirements
+### Pull Request Requirements
 
 Every pull request (PR) related to Helm Chart changes must adhere to the following checklist:
 
