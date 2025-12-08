@@ -1,7 +1,7 @@
 ## Deciding What to Expose in the values.yaml
 Only expose parameters in the values.yaml that are essential for end users or platform operators to configure directly.
 
-Overall, the values in the values.yaml can be split into 3 broad groups:
+Values.yaml entries typically fall into three main categories:
 - **Kubernetes plumbing**
   - Examples include service definitions, ingress configuration, persistence options, resource requests/limits, affinity and tolerations, pod labels/annotations, and autoscaling settings.
 - **Operational app settings**
