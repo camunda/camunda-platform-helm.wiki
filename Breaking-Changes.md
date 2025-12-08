@@ -1,6 +1,3 @@
-# WIP
-This document is a work in progress
-
 ## Defining a Breaking Change
 The concept of a breaking change is closely tied to the notion of a stable API—that is, a defined interface whose inputs and outputs are expected to behave consistently across versions. In traditional HTTP REST API design, the stable API is the contract between clients and servers: identical JSON inputs should yield the same outputs. A breaking change occurs when this contract is violated, such as when clients must modify their requests because field names, types, or required parameters have changed.
 
