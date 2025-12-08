@@ -1,18 +1,19 @@
 ## Deciding What to Expose in the values.yaml
 Only expose parameters in the values.yaml that are essential for end users or platform operators to configure directly.
 
-By default, application-specific settings (for example, enabling custom exporters) should remain defined at the application level—typically in the application’s own configuration files such as application.yaml or equivalent.
+Overall, the values in the values.yaml can be split into 3 broad groups:
+- **Kubernetes plumbing**
+  - Examples include service definitions, ingress configuration, persistence options, resource requests/limits, affinity and tolerations, pod labels/annotations, and autoscaling settings.
+- **Operational app settings**
+  - These cover database connections and credentials, administrative user accounts and passwords, hostnames or URLs, and log level controls.
+- **Opinionated “sane defaults” for UX**
+  - Adding admin user or `firstUser` to Identity, default redirect URLs for Keycloak/OIDC authentication flows, and disabling multitenancy by default.
 
-Before adding any new field to values.yaml, it must be confirmed that there is clear user demand or product management approval. This ensures the chart interface remains minimal and meaningful.
-
-Examples of keys that could be added in the values.yaml:
-
-- Required for deployment setup or integration with external systems.
-- Need to be consistently available across components.
+Anything that falls outside these groups must have clear user demand or product management approval. This ensures the chart interface remains minimal and meaningful.
 
 > [!NOTE]
 > Keep purely internal or experimental application options out of the values.yaml. They belong in application configuration.
-> For example, Database credentials or connection settings may be exposed after explicit approval based on real user requirements, while feature toggles or minor exporter configurations remain purely application-level.
+> For example, Database credentials or connection settings may be exposed after explicit approval based on real user requirements, while feature toggles or minor exporter configurations remain purely application-level. Deep application internal tuning options are not included in the groups mentioned above. Therefore, they must not be included in the Helm chart. Here is an example issue of application internals that do not belong in the values.yaml: https://github.com/camunda/camunda/issues/37725
 
 ## Configuration Mechanisms
 
