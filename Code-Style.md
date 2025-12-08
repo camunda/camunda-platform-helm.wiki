@@ -1,6 +1,3 @@
-# WIP
-this document is a work in progress
-
 ## Deciding What to Expose in the values.yaml
 Only expose parameters in the values.yaml that are essential for end users or platform operators to configure directly.
 
