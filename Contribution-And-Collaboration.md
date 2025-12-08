@@ -1,6 +1,3 @@
-# WIP
-This document is a work in progress
-
 # Contribution and Collaboration Guidelines
 
 The Camunda Helm Chart is the integration point between the Camunda application components and Kubernetes. To maintain consistency, reliability, and ownership boundaries, contributions from application teams should follow a structured collaboration process. This ensures all configuration, feature, and bug-fix changes align with established review, testing, and documentation standards.
