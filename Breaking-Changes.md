@@ -42,7 +42,7 @@ When planning or introducing a breaking change in the Helm chart, follow this co
 
 ### Notify Dependent Teams
 
-Explicitly inform the following teams:
+Explicitly inform and get the acknowledgement of following teams before the change:
 
 * InfraEx Team
 
