@@ -41,13 +41,11 @@ When planning or introducing a breaking change in the Helm chart, follow this co
 
 Explicitly inform the following teams before the change:
 
-* InfraEx Team 
+1. Product Management + InfraEx - Post the change details in the [#team-self-managed-and-pm](https://camunda.slack.com/archives/C05H6R2DXUY) Slack channel to inform the Product Management team and confirm their acknowledgement and alignment.
 
-* Reliability Testing Team (ping @ask-reliability-testing-team in #ask-orchestration-cluster
+2. Once the above :ack:, inform the Reliability Testing Team (ping @ask-reliability-testing-team in #ask-orchestration-cluster and the QA team in [#team-distribution-and-qa](https://camunda.slack.com/archives/C06BN4SRB6C)
 
-Wait for acknowledgment and confirmation of alignment from both teams before proceeding. These teams rely on the Helm charts for their testing processes, so coordination is mandatory.
-
-* Product Management - Post the change details in the [#team-self-managed-and-pm](https://camunda.slack.com/archives/C05H6R2DXUY) Slack channel to inform the Product Management team and confirm their acknowledgement and alignment.
+Wait for acknowledgment and confirmation of alignment before proceeding. These teams rely on the Helm charts for their testing processes, so coordination is mandatory.
 
 ### Broadcast General Awareness
 
