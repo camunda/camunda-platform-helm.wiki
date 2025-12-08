@@ -44,9 +44,9 @@ When planning or introducing a breaking change in the Helm chart, follow this co
 
 Explicitly inform the following teams before the change:
 
-* InfraEx Team
+* InfraEx Team 
 
-* Engineering Core Foundations - include [@Chris](https://camunda.slack.com/team/U2T9EAW3D) on Slack.
+* Reliability Testing Team (ping @ask-reliability-testing-team in #ask-orchestration-cluster
 
 Wait for acknowledgment and confirmation of alignment from both teams before proceeding. These teams rely on the Helm charts for their testing processes, so coordination is mandatory.
 
