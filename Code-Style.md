@@ -47,7 +47,7 @@ Global values are exceptions, allowed only when the following criteria are met:
 
 ### Overwriting global values
 
-Global overrides should generally be avoided. The preferred approach is explicit configuration at the component level, managed via Helm anchors to minimize duplication and maintain consistency.
+Global overrides should generally be avoided. The preferred approach is explicit configuration at the component level, managed via Helm anchors to minimize duplication and maintain consistency. If it is necessary to overwrite the global value, then the component level value should overwrite the global value.
 
 ## Helm Defaults vs. Application Defaults
 
