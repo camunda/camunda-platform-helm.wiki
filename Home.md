@@ -36,4 +36,7 @@ The Helm Charts have defined boundaries to maintain clarity, consistency, and lo
 - Serve as a mechanism to patch, override, or work around application-level issues or technical debt.
 - Modify or override core application defaults unless a change aligns with Camunda’s default behavior or best practices.
 
+## Release Lifecycle
+
+Please refer to our [Release Policy](https://camunda.com/release-policy/) to learn about our release cadence, maintenance periods, etc.
 
