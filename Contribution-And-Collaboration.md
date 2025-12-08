@@ -82,7 +82,7 @@ Certain changes must not be backported to stable or released Helm Charts, as the
 - **Behavior Changes:** Any modification that changes chart behavior, resource definitions, or output manifests when using the same values.yaml input.
 - **New or Updated Features:** Introducing or altering configuration options (especially under values.yaml), even if useful, should only be included in the new major chart version.
 - **Dependency Upgrades with Breaking Impact:** Subchart or dependency upgrades (e.g., Bitnami charts) that may introduce breaking changes should only occur as part of forward-looking releases, not backports.
-- **Breaking Changes:** Any modification that requires user intervention, alters the stable API surface, or violates backward compatibility must never be included in a backport.
+- **[Breaking Changes](https://github.com/camunda/camunda-platform-helm/wiki/Breaking-Changes):** Any modification that requires user intervention, alters the stable API surface, or violates backward compatibility must never be included in a backport.
 
 
 ### General Backporting Guidance
