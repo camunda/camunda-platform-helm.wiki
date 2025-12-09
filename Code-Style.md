@@ -2,7 +2,7 @@
 Only expose parameters in the values.yaml that are essential for end users or platform operators to configure directly.
 
 Values.yaml entries typically fall into three main categories:
-- **Kubernetes plumbing**
+- **Kubernetes configuration**
   - Examples include service definitions, ingress configuration, persistence options, resource requests/limits, affinity and tolerations, pod labels/annotations, and autoscaling settings.
 - **Operational app settings**
   - These cover database connections and credentials, administrative user accounts and passwords, hostnames or URLs, and log level controls.
