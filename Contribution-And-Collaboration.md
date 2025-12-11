@@ -50,6 +50,34 @@ This requirement serves as a hard contribution criterion. Self-Managed engineers
 > [!NOTE]
 > Configuration values represent the main handover point between the application and the Helm Chart. Clear, accurate documentation ensures maintainability and shared understanding across teams.
 
+### New Applications: Minimal Requirements
+
+Minimum Requirements for Adding a New Application to the Helm Charts
+
+To ensure consistency and operational reliability across all components shipped within the Camunda Platform Helm Chart, any new application introduced into the chart must meet a set of minimal, mandatory requirements:
+
+1. Enable/ Disable Flag (`enabled`): Allows users to explicitly opt-in to running the component, avoids accidental deployments, and ensures backward compatibility in chart upgrades.
+2. Environment Variable Configuration: Allows users to configure runtime behavior without modifying template files.
+
+```yaml
+<appName>:
+  env: {}
+```
+
+3. TLS / Java Keystore (JKS) Integration: Provides consistent TLS behavior across all chart components and ensures secure communication patterns are applied uniformly.
+
+```
+<appName>:
+  tls:
+    enabled: false
+    existingSecret: ""
+    jks: 
+      secret:
+        existingSecret: ""
+        existingSecretKey: ""
+        inlineSecret: ""
+```
+ 
 ### Pull Request Requirements
 
 Every pull request (PR) related to Helm Chart changes must adhere to the following checklist:
