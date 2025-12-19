@@ -42,6 +42,7 @@ When planning or introducing a breaking change in the Helm chart, follow this co
 Explicitly inform the following teams before the change:
 
 1. Product Management + InfraEx - Post the change details in the [#team-self-managed-and-pm](https://camunda.slack.com/archives/C05H6R2DXUY) Slack channel to inform the Product Management team and confirm their acknowledgement and alignment.
+   - --> PM will be taking over the communication in the further organization (GTM teams).
 
 2. Once the above :ack:, inform the Reliability Testing Team (ping @ask-reliability-testing-team in #ask-orchestration-cluster and the QA team in [#team-distribution-and-qa](https://camunda.slack.com/archives/C06BN4SRB6C)
 
