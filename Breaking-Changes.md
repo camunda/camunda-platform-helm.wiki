@@ -37,16 +37,16 @@ An exception applies only when introducing a critical fix for a major bug—that
 
 When planning or introducing a breaking change in the Helm chart, follow this communication protocol:
 
-### Notify Dependent Teams
+1. **Align with Product Management before the change** in [#team-self-managed-and-pm](https://camunda.slack.com/archives/C05H6R2DXUY).
+   - Product Management must acknowledge the change and will own and lead downstream communication to the broader organization, including Go-To-Market (GTM) and field teams, ensuring messaging is consistent and well coordinated.
+   - Do not proceed with the change until acknowledgements from Product Management
+2. Inform dependent testing teams
+   - Notify the InfraEx team. 
+   - Notify the Reliability Testing team (ping @ask-reliability-testing-team in #ask-orchestration-cluster
+   - Notify the QA team in [#team-distribution-and-qa](https://camunda.slack.com/archives/C06BN4SRB6C)
 
-Explicitly inform the following teams before the change:
-
-1. Product Management + InfraEx - Post the change details in the [#team-self-managed-and-pm](https://camunda.slack.com/archives/C05H6R2DXUY) Slack channel to inform the Product Management team and confirm their acknowledgement and alignment.
-   - --> PM will be taking over the communication in the further organization (GTM teams).
-
-2. Once the above :ack:, inform the Reliability Testing Team (ping @ask-reliability-testing-team in #ask-orchestration-cluster and the QA team in [#team-distribution-and-qa](https://camunda.slack.com/archives/C06BN4SRB6C)
-
-Wait for acknowledgment and confirmation of alignment before proceeding. These teams rely on the Helm charts for their testing processes, so coordination is mandatory.
+Proceed with the change only after receiving acknowledgment and confirmation of alignment from Product Management and the affected teams.
+These teams rely on the Helm charts for their testing and release processes, so coordination is mandatory.
 
 ### Broadcast General Awareness
 
