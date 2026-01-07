@@ -89,7 +89,7 @@ Every pull request (PR) related to Helm Chart changes must adhere to the followi
 - Code review: At least one formal review must be completed and approved.
 - Atomic changes: Aim for small, focused PRs that address a single issue or configuration change to simplify review and reduce merge complexity.
 
-## Helm version
+### Helm version
 
 To have a smooth contribution experience, before working on a new PR make sure to use the exact Helm version that's currently used in the repo.
 
