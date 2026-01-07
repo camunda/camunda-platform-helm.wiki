@@ -143,7 +143,7 @@ golden file tests and explicit property tests. In this section, we want to expla
 
 #### Golden Files
 
-We write new golden file tests, for default values, where we can compare a complete manifest with his properties.
+We write new golden file tests, for default values, where we can compare a complete manifest with its properties.
 Most of the golden file tests are part of the `goldenfiles_test.go` to the corresponding sub-chart testing directory.
 For an example see `/test/zeebe/goldenfiles_test.go`.
 
