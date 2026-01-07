@@ -1,4 +1,4 @@
-# Docs: GitHub Actions Workflows
+# GitHub Actions Workflows
 
 In this repo, we have many [GitHub Actions workflows](../.github/workflows) for different aspects
 of the CI pipelines.
