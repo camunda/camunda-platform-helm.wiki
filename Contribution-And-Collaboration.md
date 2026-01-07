@@ -89,6 +89,17 @@ Every pull request (PR) related to Helm Chart changes must adhere to the followi
 - Code review: At least one formal review must be completed and approved.
 - Atomic changes: Aim for small, focused PRs that address a single issue or configuration change to simplify review and reduce merge complexity.
 
+## Helm version
+
+To have a smooth contribution experience, before working on a new PR make sure to use the exact Helm version that's currently used in the repo.
+
+Helm version is set in the [.tool-versions](https://github.com/camunda/camunda-platform-helm/blob/main/docs/.tool-versions) file, so you can use the [asdf version manager](https://github.com/asdf-vm/asdf) to install Helm locally or just install the same version manually.
+
+To install the Helm version that's used in this repo using asdf, in the repo root, run:
+
+```
+make tools.asdf-install
+```
 ## Backporting Policy
 
 Backports ensure that critical fixes and stability improvements can be delivered to supported Camunda Helm Chart releases without introducing regression risks or inconsistent behavior. Backporting should be done carefully and only within actively [supported versions](https://confluence.camunda.com/spaces/HAN/pages/245400921/Standard+and+Extended+Support+Periods).
