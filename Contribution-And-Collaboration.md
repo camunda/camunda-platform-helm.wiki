@@ -50,6 +50,19 @@ This requirement serves as a hard contribution criterion. Self-Managed engineers
 > [!NOTE]
 > Configuration values represent the main handover point between the application and the Helm Chart. Clear, accurate documentation ensures maintainability and shared understanding across teams.
 
+### Helm Documentation
+
+The `values.yaml` file follows Helm's best practices https://helm.sh/docs/chart_best_practices/values/
+
+This means:
+
+- Variable names should begin with a lowercase letter, and words should be separated with a camelcase.
+- Every defined property in values.yaml should be documented. The documentation string should begin with the name of the property that it describes,
+  and then give at least a one-sentence description
+
+We are using [bitnami/readme-generator-for-helm](https://github.com/bitnami/readme-generator-for-helm)
+to generate the Helm chart values docs from the values file. Ensure to follow the same convention of the tool.
+
 ### New Applications: Minimal Requirements
 
 Minimum Requirements for Adding a New Application to the Helm Charts
@@ -150,19 +163,6 @@ It is always helpful to check already existing tests to get a better understandi
 ### Test License Headers
 
 Make sure that new go tests contain the Apache license headers, otherwise, the CI license check will fail. For adding and checking the license we use [addlicense](https://github.com/google/addlicense). In order to install it locally, simply run `make go.addlicense-install`. Afterward, you can run `make go.addlicense-run` to add the missing license header to a new go file.
-
-### Documentation
-
-The `values.yaml` file follows Helm's best practices https://helm.sh/docs/chart_best_practices/values/
-
-This means:
-
-- Variable names should begin with a lowercase letter, and words should be separated with a camelcase.
-- Every defined property in values.yaml should be documented. The documentation string should begin with the name of the property that it describes,
-  and then give at least a one-sentence description
-
-We are using [bitnami/readme-generator-for-helm](https://github.com/bitnami/readme-generator-for-helm)
-to generate the Helm chart values docs from the values file. Ensure to follow the same convention of the tool.
 
 ## Backporting Policy
 
