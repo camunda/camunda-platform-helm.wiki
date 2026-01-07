@@ -6,6 +6,7 @@ This page targets the wiki related to Camunda Helm chart internals.
 - [Breaking Changes](https://github.com/camunda/camunda-platform-helm/wiki/Breaking-Changes)
 - [Code Style](https://github.com/camunda/camunda-platform-helm/wiki/code-style)
 - [Contribution and Collaboration](https://github.com/camunda/camunda-platform-helm/wiki/contribution-and-collaboration)
+- [Release Process](https://github.com/camunda/camunda-platform-helm/wiki/release-process)
 
 ## Purpose of the Camunda Helm Chart
 
