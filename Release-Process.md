@@ -141,7 +141,7 @@ graph TD
 
 ## Supported Versions
 
-Active chart versions are defined in [`charts/chart-versions.yaml`](../charts/chart-versions.yaml):
+Active chart versions are defined in [`charts/chart-versions.yaml`](https://github.com/camunda/camunda-platform-helm/blob/main/charts/chart-versions.yaml):
 
 ## Minor Version Chores
 
@@ -159,12 +159,12 @@ Assuming `current alpha is 8.9` (which will become `stable`) and the `new alpha 
 4. Update chart version in `charts/camunda-platform-8.10/Chart.yaml` (bump major, reset alpha, e.g., `14.0.0-alpha5` → `15.0.0-alpha1`)
 
 **Configuration files updates:**
-1. Update [`charts/chart-versions.yaml`](../charts/chart-versions.yaml)
+1. Update [`charts/chart-versions.yaml`](https://github.com/camunda/camunda-platform-helm/blob/main/charts/chart-versions.yaml)
 2. Update Release-Please config and manifest in `.github/config/release-please/`
-3. Update [`renovate.json5`](../.github/renovate.json5)
+3. Update [`renovate.json5`](https://github.com/camunda/camunda-platform-helm/blob/main/.github/renovate.json5)
 4. Update GitHub Actions with version choices (search for `type: choice`)
-5. Update [`chart-release-snapshot.yaml`](../.github/workflows/chart-release-snapshot.yaml) with new chart paths
-6. Update [`pr-labeler.yaml`](../.github/config/pr-labeler.yaml)
+5. Update [`chart-release-snapshot.yaml`](https://github.com/camunda/camunda-platform-helm/blob/main/.github/workflows/chart-release-snapshot.yaml) with new chart paths
+6. Update [`pr-labeler.yaml`](https://github.com/camunda/camunda-platform-helm/blob/main/.github/config/pr-labeler.yaml)
 7. Update `docs/release.md` examples
 
 **Create PR with changes, and once merged, follow normal release process.**
@@ -207,9 +207,9 @@ Before promoting to RC, verify component image versions match the release train:
 
 | Workflow | Purpose |
 |----------|---------|
-| `chart-build-dev.yaml` | Stage 1: Build dev packages |
-| `chart-promote-rc.yaml` | Stage 2: Promote dev → RC |
-| `chart-release-public.yaml` | Stage 3: Publish to GitHub Releases |
-| `chart-release-chores.yaml` | Auto-generate release notes, version matrix |
-| `chart-release-artifact-verify.yaml` | Daily Cosign verification |
-| `chart-public-files.yaml` | Update public docs after PR merge |
+| [`chart-build-dev.yaml`](https://github.com/camunda/camunda-platform-helm/blob/main/.github/workflows/chart-build-dev.yaml) | Stage 1: Build dev packages |
+| [`chart-promote-rc.yaml`](https://github.com/camunda/camunda-platform-helm/blob/main/.github/workflows/chart-promote-rc.yaml) | Stage 2: Promote dev → RC |
+| [`chart-release-public.yaml`](https://github.com/camunda/camunda-platform-helm/blob/main/.github/workflows/chart-release-public.yaml) | Stage 3: Publish to GitHub Releases |
+| [`chart-release-chores.yaml`](https://github.com/camunda/camunda-platform-helm/blob/main/.github/workflows/chart-release-chores.yaml) | Auto-generate release notes, version matrix |
+| [`chart-release-artifact-verify.yaml`](https://github.com/camunda/camunda-platform-helm/blob/main/.github/workflows/chart-release-artifact-verify.yaml) | Daily Cosign verification |
+| [`chart-public-files.yaml`](https://github.com/camunda/camunda-platform-helm/blob/main/.github/workflows/chart-public-files.yaml) | Update public docs after PR merge |
