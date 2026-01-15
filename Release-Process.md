@@ -1,119 +1,214 @@
 # Camunda Helm Chart Release Process
 
-The charts are built, linted, and tested on every push to the main branch. If the chart version
-(in `Chart.yaml`) changes a new GitHub release with the corresponding packaged helm chart is
-created. The charts are hosted via GitHub pages and use the release artifacts. We use the
-[chart-releaser-action](https://github.com/helm/chart-releaser-action) to release the charts.
+The charts are built, linted, and tested on every push to the main branch. The release process follows a **3-stage pipeline** that ensures the exact artifact tested by QA is what gets publicly released—no rebuilding at release time.
 
-## Snapshot
+## Architecture Overview
 
-For debugging and advanced testing purposes, we provide a snapshot chart from the unreleased changes on the `main` branch (never use it in production or stable environments).
-
-It will be always updated with the fixed version name like `0.0.0-snapshot-latest` (the tag needed to start with SemVer because Helm requires it).
-
-### Latest
-
-The latest unreleased changes version has rolling version `0.0.0-snapshot-latest`:
-
-```shell
-helm template my-camunda-devel \
-  oci://ghcr.io/camunda/helm/camunda-platform \
-  --version 0.0.0-snapshot-latest
+```
+┌─────────────────────┐     ┌─────────────────────┐     ┌─────────────────────┐
+│  1. DEV BUILD       │     │  2. RC PROMOTION    │     │  3. PUBLIC RELEASE  │
+│  (Every merge)      │ ──► │  (Manual trigger)   │ ──► │  (Manual trigger)   │
+├─────────────────────┤     ├─────────────────────┤     ├─────────────────────┤
+│ • Build dev package │     │ • Retag dev → RC    │     │ • Pull RC from      │
+│ • Push to Harbor    │     │ • Create release-   │     │   Harbor            │
+│ • Cosign signing    │     │   please PR         │     │ • Publish to GitHub │
+│ • Available for QA  │     │ • QA validation     │     │   Releases          │
+└─────────────────────┘     └─────────────────────┘     └─────────────────────┘
+        ↓                           ↓                           ↓
+   Harbor (internal)          Harbor (retag only)        GitHub Releases
+   {version}-dev-{sha}        {version}-rc               helm.camunda.io
 ```
 
-### Alpha
+## Registries
 
-The Alpha version is available in two flavors:
+| Registry | Purpose | Access |
+|----------|---------|--------|
+| **Harbor** (`registry.camunda.cloud/team-distribution`) | Internal dev/RC storage | Internal only |
+| **GitHub Releases** (`helm.camunda.io`) | Public releases | Public |
 
-Rolling version `0.0.0-snapshot-alpha` (always pointing to the Camunda latest alpha release):
+## Release Pipeline
 
-```shell
-helm template my-camunda-devel \
-  oci://ghcr.io/camunda/helm/camunda-platform \
-  --version 0.0.0-snapshot-alpha
-```
+### Stage 1: Dev Package Build
 
-Fixed version like `0.0.0-8.6.0-alpha2` (it will be updated according to the Camunda latest alpha release):
+**Workflow:** [`chart-build-dev.yaml`](../.github/workflows/chart-build-dev.yaml)
 
-```shell
-helm template my-camunda-devel \
-  oci://ghcr.io/camunda/helm/camunda-platform \
-  --version 0.0.0-8.6.0-alpha2
-```
+**Trigger:** Automatic on every merge to `main` (for paths: `charts/camunda-platform-*/**`)
 
-## Minor Version Chores
+**What happens:**
+1. Builds dev packages for all **active** chart versions (alpha + standard support)
+2. Computes the release version using `release-please --dry-run`
+3. Applies release transformations (removes dev comments, badges)
+4. Generates release notes using `generate-release-notes.sh` (included in the package)
+5. Packages the chart with the **final release version** in `Chart.yaml`
+6. Pushes to Harbor with dev tags
+7. Signs with Cosign
 
-Typically, Camunda releases a minor version every 6 months (with some exceptions, the cycle could be 3 months). From the Helm side, we need to reflect the changes in this repo.
+**Tagging scheme:**
+| Tag | Example | Purpose |
+|-----|---------|---------|
+| `{version}-dev-{sha}` | `13.4.0-dev-abc1234` | Immutable, traceable to commit |
+| `{chart-major}-dev-latest` | `13-dev-latest` | Rolling, always points to latest |
 
-Follows the list of changes that should be done for the minor version release. Assuming that `current alpha is 8.9` (which will be the `latest`) and the `new alpha is 8.10`, do the following:
+**Workflow summary** shows:
+- Package location and tags
+- All component image versions (from `values.yaml`)
+- Cosign verification status
 
-**Before starting:**
+> **Note:** The `Chart.yaml` inside the package contains the **real release version** (e.g., `13.4.0`), not the dev tag. This is computed via release-please dry-run at build time.
 
-1. Label all existing PRs with `backport-to-latest` so people know their PRs need to be updated.
+### Stage 2: RC Promotion
 
-**Chart files updates:**
+**Workflow:** [`chart-promote-rc.yaml`](../.github/workflows/chart-promote-rc.yaml)
 
-1. Copy the current alpha chart dir `charts/camunda-platform-8.9` as the new alpha `charts/camunda-platform-8.10`
-2. Update the chart version in the current alpha `charts/camunda-platform-8.9/Chart.yaml` (remove the alpha part so if old is `14.0.0-alpha5`, the new is `14.0.0`)
-3. Update the image tags in the current alpha `charts/camunda-platform-8.9/values-latest.yaml` (no `SNAPSHOT` should be used)
-4. Update the chart version in the new alpha `charts/camunda-platform-8.10/Chart.yaml` (increase the major version and reset the alpha version, so if old is `14.0.0-alpha5`, the new is `15.0.0-alpha1`)
+**Trigger:** Manual `workflow_dispatch` with input:
+- `dev-tag`: The dev package to promote (e.g., `13.4.0-dev-abc1234` or `13-dev-latest`)
 
-**Other files updates:**
+**What happens:**
+1. Resolves rolling tags to actual dev tags via Harbor API
+2. Validates the commit is on the `main` branch
+3. Runs `release-please release-pr` to create/update the release PR
+4. Adds RC tags to the **same artifact** in Harbor (no rebuild!)
 
-1. Update [chart-versions.yaml](../charts/chart-versions.yaml) file
-2. Update Release-Please config [release-please-config.json](../.github/config/release-please/release-please-config.json) and manifest [.release-please-manifest.json](../.github/config/release-please/.release-please-manifest.json)
-  - Add the new alpha (8.10 in this case) to the config and manifest files.
-  - In the RP config file, remove the alpha config from the current alpha (8.9 in this case), which will be released as stable.
-3. Update Renovate configuration file [renovate.json5](../.github/renovate.json5)
-4. Update GitHub Actions with input of versions (search in the repo for `type: choice`)
-5. Update GitHub Action for snapshot artifact [chart-release-snapshot.yaml](../.github/workflows/chart-release-snapshot.yaml)
-6. Update GitHub Action PR labeler config file [pr-labeler.yaml](../.github/config/pr-labeler.yaml) and add the new version.
-7. Update docs/release.md file with the new version in examples.
+**Tagging scheme:**
+| Tag | Example | Purpose |
+|-----|---------|---------|
+| `{version}-rc` | `13.4.0-rc` | Immutable RC tag |
+| `{chart-major}-rc-latest` | `13-rc-latest` | Rolling, always points to latest RC |
 
-**Finally, create a PR with the changes, and once merged, follow the normal release process.
-**
+**Release-Please PR:**
+- Updates `Chart.yaml` version and changelog annotations
+- Updates `.release-please-manifest.json`
+- Triggers `chart-release-chores.yaml` which generates:
+  - Release notes (`RELEASE-NOTES.md`)
+  - Version matrix files (component versions mapping)
+  - Updated README
 
-## Release Process
+### Stage 3: Public Release
 
-We are trying to automate as much as possible of the release process yet without sacrificing
-transparency so we are using PR release flow with minimal manual interactions.
+**Workflow:** [`chart-release-public.yaml`](../.github/workflows/chart-release-public.yaml)
 
-> [!NOTE]
->
-> The release notes depend on git commit log, only the commits that follow
-[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) format) will be added to
-the release notes.
+**Trigger:** Manual `workflow_dispatch` with input:
+- `rc-tag`: The RC package to release (e.g., `13.4.0-rc` or `13-rc-latest`)
+
+**What happens:**
+1. Pulls the RC package from Harbor
+2. Extracts metadata (version, app version) from the packaged `Chart.yaml`
+3. Uploads to GitHub Releases using `helm-cr`
+4. Updates the Helm repo index (`gh-pages` branch)
+5. Signs with Cosign and uploads bundle to the release
+6. Labels the release-please PR with `autorelease: published`
+
+**Release tag format:** `camunda-platform-{appVersion}-{version}` (e.g., `camunda-platform-8.8-13.4.0`)
+
+**After public release:**
+1. Merge the release-please PR to sync `main` with the released artifact
+2. This triggers `chart-public-files.yaml` to update:
+   - [Version matrix](https://helm.camunda.io/camunda-platform/version-matrix/) (component versions for each chart release)
+   - Public values files at `helm.camunda.io/camunda-platform/values/`
+
+## Release Process Flowchart
 
 ```mermaid
 graph TD
-    Step1[Step1<br/>Semi-Automated<br/>---<br/>The release manager ensures that all <a href="https://github.com/camunda/camunda-platform-helm/pulls?q=is%3Aopen+is%3Apr+label%3Adependencies">dependences</a> are updated via Renovatebot]
-    Step2[Step2<br/>Semi-Automated<br/>---<br/>The release manager triggers <a href="https://github.com/camunda/camunda-platform-helm/actions/workflows/chart-release-candidate.yaml">GitHub Action</a> to create the release candidate]
-    Step3[Step3<br/>External<br/>---<br/>The QA team reviews the release candidate artifact and gives the green light to release]
-    Step4[Step4<br/>Automated<br/>---<br/>GitHub Action with Release-Please creates the release PR]
-    Step5[Step5<br/>Automated<br/>---<br/>GitHub Action runs release chores, like release notes, and pushes the commit to the release PR]
-    Step6[Step6<br/>Manual<br/>---<br/>The release manager reviews the release PR]
-    Step7[Step7<br/>Manual<br/>---<br/>The release manager adds 'release' label to the release PR]
-    Step8[Step8<br/>Automated<br/>---<br/>GitHub Action releases the Helm chart]
-    Step9[Step9<br/>Manual<br/>---<br/>The release manager merges the release PR to main branch]
+    Step1[Step1<br/>Automated<br/>---<br/>Dev packages built on every merge<br/>Renovatebot updates automerge]
+    Step2[Step2<br/>Manual<br/>---<br/>Release manager verifies image versions<br/>and triggers RC Promotion]
+    Step3[Step3<br/>Automated<br/>---<br/>Release-please creates PR<br/>Release chores generate notes + matrix]
+    Step4[Step4<br/>External<br/>---<br/>QA tests RC package from Harbor]
+    Step5[Step5<br/>Manual<br/>---<br/>Release manager triggers Public Release]
+    Step6[Step6<br/>Manual<br/>---<br/>Release manager merges release-please PR<br/>Public files updated on helm.camunda.io]
 
     Step1 ==> Step2
-    Step2 == The GHA creates 'release-candidate-VERSION' branch and OCI artifact ==> Step3
+    Step2 ==> Step3
     Step3 ==> Step4
-    Step4 ==> Step5
+    Step4 == QA sign-off ==> Step5
     Step5 ==> Step6
-    Step6 ==> Step7
-    Step7 ==> Step8
-    Step8 ==> Step9
 ```
+
+## Version Tagging Summary
+
+| Stage | OCI Tag | Chart.yaml Version | Registry |
+|-------|---------|-------------------|----------|
+| Dev | `{version}-dev-{sha}` | `{version}` | Harbor |
+| RC | `{version}-rc` | `{version}` | Harbor |
+| Public | N/A (GitHub Release) | `{version}` | GitHub Releases |
+
+**Camunda version derivation:** The Helm chart major version maps to Camunda version:
+- `11.x` = Camunda 8.6
+- `12.x` = Camunda 8.7
+- `13.x` = Camunda 8.8
+- `14.x` = Camunda 8.9
+
+## Supported Versions
+
+Active chart versions are defined in [`charts/chart-versions.yaml`](../charts/chart-versions.yaml):
+
+## Minor Version Chores
+
+When Camunda releases a new minor version (typically every 6 months), the following changes are needed:
+
+Assuming `current alpha is 8.9` (which will become `stable`) and the `new alpha is 8.10`:
+
+**Before starting:**
+1. Label all existing PRs with `backport-to-latest` so contributors know their PRs need updating.
+
+**Chart files updates:**
+1. Copy `charts/camunda-platform-8.9` to `charts/camunda-platform-8.10`
+2. Update chart version in `charts/camunda-platform-8.9/Chart.yaml` (remove alpha, e.g., `14.0.0-alpha5` → `14.0.0`)
+3. Update image tags in `charts/camunda-platform-8.9/values-latest.yaml` (no `SNAPSHOT` tags)
+4. Update chart version in `charts/camunda-platform-8.10/Chart.yaml` (bump major, reset alpha, e.g., `14.0.0-alpha5` → `15.0.0-alpha1`)
+
+**Configuration files updates:**
+1. Update [`charts/chart-versions.yaml`](../charts/chart-versions.yaml)
+2. Update Release-Please config and manifest in `.github/config/release-please/`
+3. Update [`renovate.json5`](../.github/renovate.json5)
+4. Update GitHub Actions with version choices (search for `type: choice`)
+5. Update [`chart-release-snapshot.yaml`](../.github/workflows/chart-release-snapshot.yaml) with new chart paths
+6. Update [`pr-labeler.yaml`](../.github/config/pr-labeler.yaml)
+7. Update `docs/release.md` examples
+
+**Create PR with changes, and once merged, follow normal release process.**
 
 ## Artifact Hub
 
-[Camunda repo](https://artifacthub.io/packages/search?repo=camunda) is already configured on
-Artifact Hub. Once the release workflow is done, Artifact Hub automatically scans the Camunda Helm repo
-and the new release will show on Artifact Hub.
+[Camunda repo](https://artifacthub.io/packages/search?repo=camunda) is configured on Artifact Hub. After a release, Artifact Hub automatically scans and indexes the new version.
 
-> [!NOTE]
->
-> The charts could take some time till shown on Artifact Hub (up to 30 min).
-> But we sharing our Helm chart on Artifact Hub just for visibility. After successful release,
-> our Helm charts are immediately available via [Camunda Helm Repo](https://helm.camunda.io).
+> **Note:** Charts may take up to 30 minutes to appear on Artifact Hub. After successful release, charts are immediately available via [helm.camunda.io](https://helm.camunda.io).
+
+## Troubleshooting
+
+### Dev package not found
+If RC promotion fails because the dev package doesn't exist:
+1. Check if the commit SHA is correct
+2. Verify the dev build workflow succeeded for that commit
+3. Check Harbor directly for available tags
+
+### Release-please PR not created
+If the RC promotion workflow doesn't create a release-please PR:
+1. Check for existing unmerged release-please PRs with `autorelease: pending` label
+2. Verify there are releasable commits (conventional commit format required)
+3. Check the release-please logs for errors
+
+### Release already exists
+If public release fails because the release tag already exists:
+1. Delete the existing release: `gh release delete <tag> --yes`
+2. Re-run the public release workflow
+
+### Image version mismatch
+Before promoting to RC, verify component image versions match the release train:
+1. Check the dev build workflow summary for image versions
+2. Compare with the release train announcement (Slack/Tasklist)
+3. If mismatch:
+   - **Option A:** Wait for Renovatebot to update and automerge
+   - **Option B:** Manually trigger `chart-build-dev.yaml` with specific image tag inputs (workflow supports overriding individual component versions)
+   - **Option C:** Manually create a PR to update `values.yaml`
+
+## Related Workflows
+
+| Workflow | Purpose |
+|----------|---------|
+| `chart-build-dev.yaml` | Stage 1: Build dev packages |
+| `chart-promote-rc.yaml` | Stage 2: Promote dev → RC |
+| `chart-release-public.yaml` | Stage 3: Publish to GitHub Releases |
+| `chart-release-chores.yaml` | Auto-generate release notes, version matrix |
+| `chart-release-artifact-verify.yaml` | Daily Cosign verification |
+| `chart-public-files.yaml` | Update public docs after PR merge |
