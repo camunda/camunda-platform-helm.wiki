@@ -30,7 +30,7 @@ The charts are built, linted, and tested on every push to the main branch. The r
 
 ### Stage 1: Dev Package Build
 
-**Workflow:** [`chart-build-dev.yaml`](../.github/workflows/chart-build-dev.yaml)
+**Workflow:** [`chart-build-dev.yaml`](https://github.com/camunda/camunda-platform-helm/blob/main/.github/workflows/chart-build-dev.yaml)
 
 **Trigger:** Automatic on every merge to `main` (for paths: `charts/camunda-platform-*/**`)
 
