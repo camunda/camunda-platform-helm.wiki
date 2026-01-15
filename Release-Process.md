@@ -58,7 +58,8 @@ The charts are built, linted, and tested on every push to the main branch. The r
 
 ### Stage 2: RC Promotion
 
-**Workflow:** [`chart-promote-rc.yaml`](../.github/workflows/chart-promote-rc.yaml)
+**Workflow:** [`chart-build-dev.yaml`](https://github.com/camunda/camunda-platform-helm/blob/main/.github/workflows/chart-promote-rc.yaml)
+
 
 **Trigger:** Manual `workflow_dispatch` with input:
 - `dev-tag`: The dev package to promote (e.g., `13.4.0-dev-abc1234` or `13-dev-latest`)
@@ -85,7 +86,7 @@ The charts are built, linted, and tested on every push to the main branch. The r
 
 ### Stage 3: Public Release
 
-**Workflow:** [`chart-release-public.yaml`](../.github/workflows/chart-release-public.yaml)
+**Workflow:** [`chart-build-dev.yaml`](https://github.com/camunda/camunda-platform-helm/blob/main/.github/workflows/chart-release-public.yaml)
 
 **Trigger:** Manual `workflow_dispatch` with input:
 - `rc-tag`: The RC package to release (e.g., `13.4.0-rc` or `13-rc-latest`)
