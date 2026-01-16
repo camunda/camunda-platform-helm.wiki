@@ -213,3 +213,14 @@ Before promoting to RC, verify component image versions match the release train:
 | [`chart-release-chores.yaml`](https://github.com/camunda/camunda-platform-helm/blob/main/.github/workflows/chart-release-chores.yaml) | Auto-generate release notes, version matrix |
 | [`chart-release-artifact-verify.yaml`](https://github.com/camunda/camunda-platform-helm/blob/main/.github/workflows/chart-release-artifact-verify.yaml) | Daily Cosign verification |
 | [`chart-public-files.yaml`](https://github.com/camunda/camunda-platform-helm/blob/main/.github/workflows/chart-public-files.yaml) | Update public docs after PR merge |
+
+## Release Process Change Policy
+
+Avoid surprises during releases by ensuring all release-affecting changes are communicated clearly and early.
+
+Requirements:
+- Communicate before the change goes live
+- Announce in #c8-release-announcements and CC:
+   - @monorepo-release-manager
+   - @qa-release-manager
+   - Others if relevant
