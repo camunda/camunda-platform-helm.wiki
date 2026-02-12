@@ -166,24 +166,46 @@ Make sure that new go tests contain the Apache license headers, otherwise, the C
 
 ## Backporting Policy
 
-Backports ensure that critical fixes and stability improvements can be delivered to supported Camunda Helm Chart releases without introducing regression risks or inconsistent behavior. Backporting should be done carefully and only within actively [supported versions](https://confluence.camunda.com/spaces/HAN/pages/245400921/Standard+and+Extended+Support+Periods).
+Backports exist to deliver **critical fixes and stability improvements** to **actively supported** Camunda Helm Chart releases, while minimizing regression risk and avoiding surprising changes for users.
 
-### What Can Be Backported
+**Golden rule:** _If upgrading to a patch release changes a user’s deployment in an unexpected way, the backport failed._
 
-Backports should be limited to safe, non-breaking updates that improve stability or user experience while preserving existing functionality. The following types of changes are: 
+Backporting must only be performed within actively supported versions as defined by the [Standard and Extended Support Periods](https://confluence.camunda.com/spaces/HAN/pages/245400921/Standard+and+Extended+Support+Periods).
 
-- **Bug Fixes:** Corrections for issues that cause Helm deployment failures, runtime errors, or incorrect behavior compared to previous expected functionality.
-- **Usability Improvements:** Enhancements that improve chart maintainability or user experience, provided they do not affect runtime behavior after upgrade.
+### Quick decision flow
 
-### What Should Not Be Backported
+```mermaid
+graph TD
+    Start([Backport candidate]) --> V{Supported version?}
+    V -- No --> End([Archive: not supported])
 
-Certain changes must not be backported to stable or released Helm Charts, as they risk altering the expected deployment or upgrading experience:
+    V -- Yes --> R{New key in<br/>values.yaml?}
+    R -- Yes --> Reject([Reject: structural change])
 
-- **Behavior Changes:** Any modification that changes chart behavior, resource definitions, or output manifests when using the same values.yaml input.
-- **New or Updated Features:** Introducing or altering configuration options (especially under values.yaml), even if useful, should only be included in the new major chart version.
-- **Dependency Upgrades with Breaking Impact:** Subchart or dependency upgrades (e.g., Bitnami charts) that may introduce breaking changes should only occur as part of forward-looking releases, not backports.
-- **[Breaking Changes](https://github.com/camunda/camunda-platform-helm/wiki/Breaking-Changes):** Any modification that requires user intervention, alters the stable API surface, or violates backward compatibility must never be included in a backport.
+    R -- No --> M{Rendered output changes?}
+    M -- Yes --> B{Fixes documented bug?}
+    B -- No --> Reject
+    B -- Yes --> Approval([Maintainer approval])
 
+    M -- No --> Test{Golden tests<br/>match?}
+    Test -- No --> Reject
+    Test -- Yes --> Approval
+```
+
+### What we backport
+
+We backport only changes that are **safe and predictable**:
+
+- **Vital:** security fixes and “won’t install / won’t start” problems.
+- **Functional:** logic/template fixes or documentation fixes that **do not change the chart API**.
+
+### What we do *not* backport
+
+We reject backports that are likely to surprise users:
+
+- **Structural:** anything that adds/changes config surface (especially new keys/toggles in `values.yaml`) or big dependency upgrades.
+- **Anything requiring manual intervention:** if users must run commands or edit/delete resources, it’s a migration and must wait for a minor/major release.
+- **Unexpected manifest changes:** if the rendered output changes in places unrelated to the bug fix, it’s blocked.
 
 ### General Backporting Guidance
 
