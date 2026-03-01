@@ -1,19 +1,21 @@
 ## Defining a Breaking Change
-The concept of a breaking change is closely tied to the notion of a stable API—that is, a defined interface whose inputs and outputs are expected to behave consistently across versions. In traditional HTTP REST API design, the stable API is the contract between clients and servers: identical JSON inputs should yield the same outputs. A breaking change occurs when this contract is violated, such as when clients must modify their requests because field names, types, or required parameters have changed.
 
-In the context of the Camunda Helm Chart, the same concept applies but with a different kind of interface. Here, the stable API is represented by the values.yaml file. This file defines structured configuration fields that, when processed through Helm’s templating engine, render deterministic Kubernetes manifests. Any modification that changes how user-provided values in values.yaml map to rendered manifests can be considered in terms of stability and compatibility.
+A breaking change is any change that breaks a previously stable interface/contract and requires user action to upgrade.
 
-## Examples of Classifying Changes:
+### Helm chart “Public API”
 
-- Feature: Introducing a new, optional field in values.yaml that extends functionality without altering existing behavior.
-    - Example: Adding a new configurable section for metrics or a new environment variable toggle.
+For the Camunda Helm chart, _the stable interface is `values.yaml`_: user-provided values are rendered by Helm templates into Kubernetes manifests. A change is breaking if it changes how existing `values.yaml` inputs map to rendered manifests in a way that is not backward compatible.
 
-- Breaking Change: Removing or renaming a previously defined field, or altering its semantics in a way that requires user intervention to upgrade.
-    - Example: Deprecating an existing values.yaml key without providing backward compatibility.
+### Classifying changes (examples)
 
-- Bug: A defect that requires users to apply temporary mitigations—such as adding a specific environment variable or custom override—to maintain expected behavior.
+* **Feature:** Add a new optional values.yaml field that does not change existing behavior.
+   * _Example_: add an optional metrics section or a new env-var toggle.
+* **Bug:** A defect that forces users to apply mitigations (overrides/workarounds) to get expected behavior.
+   * _Example_: users must set a specific env var or template override to avoid incorrect behavior.
+* **Breaking change:** Remove/rename an existing field, or change its meaning/defaults such that upgrades require user updates.
+   * _Example_: deprecate a values.yaml key without backward compatibility.
 
-## Unstructured Fields
+#### Unstructured Fields
 
 A more nuanced discussion arises with unstructured fields, such as <component>.env. These allow users to inject arbitrary environment variables into the Camunda platform components (e.g., Operate, Tasklist, or Zeebe). Because these overrides fall outside Helm’s awareness or validation scope, they introduce a level of variability that can affect upgrade stability. For example, if a user overrides an environment variable to work around a previous limitation and a subsequent Helm chart update or upstream Camunda release resolves that limitation internally, the existing override may conflict with the new behavior.
 
@@ -23,15 +25,39 @@ Framing stability in this way helps maintain consistency in the Camunda Helm Cha
 
 ## Breaking Change Policy for Helm Charts
 
-Breaking changes are permitted in alpha Helm charts, as these charts are explicitly designated for development and early testing purposes. Their APIs are not guaranteed to remain stable between releases.
+- **Default rule:** Breaking changes are **not allowed in released (non-alpha) patch updates** (e.g., app versions releases `8.9.1 → 8.9.2`). Changes to the `values.yaml` schema, configuration structure, or rendering logic must be backward compatible.
+   - _Exception:_ A breaking change in a released patch update is allowed only for a critical fix (major bug or security issue) where not changing would leave users severely broken or insecure. 
 
-For released Helm charts, breaking changes are not permitted as part of regular updates. Changes to the values.yaml schema, configuration structure, or rendering logic must be backward compatible to protect users relying on upgrade stability.
+### Allowed cases
 
-An exception applies only when introducing a critical fix for a major bug—that is, when not performing the change would leave users in a severe broken or insecure state. In such rare cases, the breaking change must be aligned prior to with all stakeholders (PM, other stakeholder teams, ...) and:
-1. Clearly marked as breaking in the issue and PR
-1. Documented and visible in the release notes
-1. Informed and added to the migration guidance
-1. Major versioning rules must be followed
+- **Alpha charts:** Breaking changes are allowed in alpha Helm charts (e.g., 8.9-alpha3 → 8.9-alpha4). Alpha releases are for development/testing and do not guarantee stability.
+- **Minor app versions:** Breaking changes are allowed between minor app versions (e.g., 8.8 → 8.9) when necessary, but must follow the **Breaking Change Checklist**.
+
+## Breaking change checklist 
+
+#### Approval / alignment
+
+1. Align with PM (scope, rationale, customer impact, target version).
+2. Notify and align with affected stakeholder teams.
+3. Proceed only once PM approved and stakeholder teams explicitly acknowledged.
+
+#### Tracking
+
+4. Mark the change as breaking in the issue and PR (label `breaking-change` + clear description).
+
+#### Documentation
+
+5. Prepare and merge documentation describing:
+- what changed (breaking behavior)
+- required customer actions/ migration steps
+
+#### Release communication
+
+6. Update and publish
+- Add release notes (breaking change callout)
+- Add upgrade guide (steps + links to docs)
+- Add release announcements (link to docs/ migration guidance)
+- merge PR
 
 ## Communicating Breaking Changes
 
