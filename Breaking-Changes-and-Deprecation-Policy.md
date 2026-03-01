@@ -1,4 +1,4 @@
-## Defining a Breaking Change
+## Definition of a breaking change
 
 A breaking change is any change that breaks a previously stable interface/contract and requires user action to upgrade.
 
@@ -18,7 +18,7 @@ For the Camunda Helm chart, _the stable interface is `values.yaml`_: user-provid
    * _Example_: a user-set env var workaround in operate.env conflicts after an upgrade because the underlying behavior changed.
 
 <a id="breaking-change-policy"></a>
-## Breaking Change Policy for Helm Charts
+## Breaking Change Policy
 
 **Default rule:** Breaking changes are **not allowed in released (non-alpha) patch updates** (e.g., app versions releases `8.9.1 → 8.9.2`). Changes to the `values.yaml` schema, configuration structure, or rendering logic must be backward compatible.
    - _Exception:_ A breaking change in a released patch update is allowed only for a critical fix (major bug or security issue) where not changing would leave users severely broken or insecure. 
@@ -31,7 +31,7 @@ For the Camunda Helm chart, _the stable interface is `values.yaml`_: user-provid
 <a id="breaking-change-checklist"></a>
 ## Breaking change checklist 
 
-#### Evaluate and justify breaking change
+### Evaluate and justify breaking change
 
  A breaking change between minor app versions is justifiable only if all of the following are true:
 
@@ -69,11 +69,11 @@ If a breaking change is not justifiable, follow the [Deprecation policy](#deprec
 
 If a breaking change is not justifiable, follow this policy: deprecate first, remove in the next major chart release.
 
-_Default rule_: Within the same major chart version, customers must not be forced to change values immediately. Deprecations may be introduced in minor releases; removals must only happen in the next major chart release (or an explicitly announced exception; see [Breaking Change Policy for Helm Charts](#breaking-change-policy).
+_Default rule_: Within the same major chart version, customers must not be forced to change values immediately. Deprecations may be introduced in minor releases; removals must only happen in the next major chart release (or an explicitly announced exception; see [Breaking Change Policy](#breaking-change-policy).
 
 Major chart releases follow Camunda’s release cycle.
 
-## Deprecation Checklist
+### Deprecation Checklist
 
 1. Deprecate (keep compatibility)
 - Add _values.yaml_ comment: `DEPRECATED since vX.Y.Z; remove in vNextMajor; use instead: ...`
