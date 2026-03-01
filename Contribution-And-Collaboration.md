@@ -250,35 +250,3 @@ If you have an AI tool integrated into your IDE, a query you can use is:
 I have exported commits as patch files starting with 000*.patch using git format-patch. Please apply the patch to the charts/camunda-platform-8.7 directory.
 ```
 
-## Deprecation Policy
-
-**Default rule**: Customers upgrading within the same major version must not be forced to change values immediately. Deprecations can be introduced in minor releases, but removals must only happen in the next major release of the Helm Charts (or a clearly announced exceptional case, see [Breaking Changes](https://github.com/camunda/camunda-platform-helm/wiki/Breaking-Changes)).
-
-Major chart releases follow Camundas release cycle
-
-### Required steps
-
-**1. Annotate in values.yaml**
-
-- Add a comment: `DEPRECATED since vX.Y.Z; remove in vNextMajor; use instead: ...`
-- Emit a warning during install/upgrade if a deprecated key is set:
-   - old key, replacement/new format, removal version
-   - if both old+new are set: new wins + warning (deterministic behavior)
-
-**2. Update Docs**
-
-- Release notes: Add “Deprecation” to release notes section with mapping (old → new) and removal version.
-- Upgrade guide: mention the deprecation with before/after snippets and removal version.
-- README/examples must use the new format only.
-- Communication: notify PM and #engineering, #qa (and Support if customer action is required).
-
-
-**3. Removal (next MAJOR only; if possible as bulk)**
-
-_Note: Deprecated items should be removed in bulk in the next major release whenever possible._
-
-- Delete compatibility logic + docs references.
-- If old keys still used: fail fast with a clear error pointing to upgrade guide.
-- Update guide: List removed deprecations and link to the prior deprecation entry.
-- Communication: notify PM (GTM; optional blog/community post for broad impact) and #engineering.
-
