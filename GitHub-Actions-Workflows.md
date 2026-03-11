@@ -308,3 +308,97 @@ Example output:
 | tasklist | `f508f35d5b4` |
 
 This information is displayed automatically for all workflows using the test-integration templates.
+
+
+# Integration Test Workflows
+
+Integration tests use a three-layer workflow chain. Each layer fans out via GitHub Actions matrix strategies to test across platforms (GKE, EKS, ROSA) and flows (install, upgrade) in parallel.
+
+```
+test-chart-version-template.yaml          (Layer 1: per-platform dispatch)
+  └─▶ test-integration-template.yaml      (Layer 2: platform × flow matrix generation)
+       └─▶ test-integration-runner.yaml   (Layer 3: deploy + test execution per shard)
+```
+
+## Why three layers?
+
+GitHub Actions' `needs` keyword waits for _all_ matrix legs of an upstream job before _any_ downstream job starts. Without sharding into separate reusable workflow calls, GKE tests would block until the slowest platform (e.g. ROSA) finishes installing. Each reusable workflow call is an independent "shard" with its own `install → upgrade → test` pipeline, so platforms don't wait on each other.
+
+## Layer 1: test-chart-version-template
+
+> [`.github/workflows/test-chart-version-template.yaml`](../.github/workflows/test-chart-version-template.yaml)
+
+Entry point called by PR and release workflows. Splits `platforms` (e.g. `"gke,eks"`) into a JSON array and calls Layer 2 once per platform. Sets `deployment-ttl` to `1w` when the PR has the `test-persistent` label.
+
+## Layer 2: test-integration-template
+
+> [`.github/workflows/test-integration-template.yaml`](../.github/workflows/test-integration-template.yaml)
+
+Generates the full **platform × flow** matrix and dispatches each combination to Layer 3.
+
+### How matrix generation works
+
+The `init` job reads [`.github/config/test-integration-matrix.yaml`](../.github/config/test-integration-matrix.yaml) — a YAML file with `$VARIABLE` placeholders in `if` fields. The job:
+
+1. Exports boolean env vars (`INPUTS_PLATFORMS_GKE=true`, `INPUTS_FLOWS_INSTALL=false`, etc.) based on the workflow inputs.
+2. Runs `envsubst` to replace the `$VARIABLE` references with `true`/`false`.
+3. Relies on the matrix `exclude` block to remove entries where `if: false`.
+4. Converts the result to JSON via `yq` for the runner's `strategy.matrix`.
+
+The `matrix-data` input can override the file-based matrix entirely.
+
+## Layer 3: test-integration-runner
+
+> [`.github/workflows/test-integration-runner.yaml`](../.github/workflows/test-integration-runner.yaml)
+
+Executes a single shard (one platform + one flow). Job dependency graph:
+
+```
+install ─────┬──→ upgrade ──────┬──→ playwright-ITs-after-upgrade ──┐
+             │                  └──→ playwright-e2e-after-upgrade ───┤
+             ├──→ playwright-ITs-after-install ─────────────────────┤
+             └──→ playwright-e2e-after-install ─────────────────────┤
+                                                                    ↓
+                                                          merge-e2e-reports
+                                                                    ↓
+                                                                cleanup
+```
+
+- **`install` flow**: install → tests → cleanup
+- **`upgrade-*` flows**: install (old version) → upgrade (current version) → tests → cleanup
+- **`modular-upgrade-minor`**: install skipped → upgrade only → tests → cleanup
+
+Each job runs in a fresh container and re-authenticates to the cluster independently. The Kubernetes namespace is the shared state between jobs.
+
+## Test Flows
+
+### install
+
+Fresh deployment of the current branch's chart. Validates the chart installs cleanly.
+
+### upgrade-patch
+
+Upgrade within the same minor version (e.g. 8.8.0 → 8.8.1). The install job deploys the **latest released chart version** (via `camunda-helm-upgrade-version`), then the upgrade job upgrades to the current branch. A [pre-upgrade script](../charts/camunda-platform-8.8/test/integration/scenarios/pre-setup-scripts/pre-upgrade-patch.sh) handles incompatible resource cleanup (StatefulSets, PVCs).
+
+### upgrade-minor
+
+Upgrade across minor versions (e.g. 8.7 → 8.8). The install job deploys the **previous minor version** (via `camunda-version-previous`), then the upgrade job upgrades to the current version. For chart version 13+ (Camunda 8.13+), the upgrade automatically enables the data migrator.
+
+### modular-upgrade-minor
+
+Component-by-component upgrade from a previous minor version. This flow **skips the install job** — it expects the namespace and Helm release to already exist from a prior deployment. It uses the same namespace (no suffix) as the install flow and runs only the upgrade job.
+
+> **Important**: This flow cannot be invoked via `generate-chart-matrix.sh`. It must be called directly on `test-integration-template.yaml`. When used alongside `install` in the same flows string (e.g. `"install,modular-upgrade-minor"`), the two run as independent shards with **no ordering guarantee**.
+
+## Namespace Management
+
+Each flow creates (or reuses) a namespace with a flow-specific suffix:
+
+| Flow | Suffix | Example |
+|------|--------|---------|
+| install | _(none)_ | `ci-1234-intg-8.9-gke-es` |
+| upgrade-patch | `-upgp` | `ci-1234-intg-8.9-gke-es-upgp` |
+| upgrade-minor | `-upgm` | `ci-1234-intg-8.9-gke-es-upgm` |
+| modular-upgrade-minor | _(none, reuses install)_ | `ci-1234-intg-8.9-gke-es` |
+
+Namespaces are annotated with `cleaner/ttl` and `janitor/ttl` for automatic deletion by cluster-level cleaners, even if the workflow is cancelled. See [`.github/actions/workflow-vars/action.yaml`](../.github/actions/workflow-vars/action.yaml) for naming logic.
