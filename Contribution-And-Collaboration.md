@@ -8,6 +8,7 @@ App teams are expected to contribute directly when changes primarily affect thei
 
 - Adjustments to the ConfigMap or application-specific configuration fields.
 - Additions of new configuration properties to values.yaml or related templates.
+   - Note: With 8.9+, applications should be configured per default via the [<component>.extraConfiguration](https://docs.camunda.io/docs/next/self-managed/deployment/helm/configure/application-configs/#componentnameextraconfiguration).
 - Adding or updating secret references (for example, credential or endpoint configurations).
 
 Larger architectural or user-facing changes, such as new components or features that affect multiple components, should always be designed and implemented in collaboration with the Distribution team.
