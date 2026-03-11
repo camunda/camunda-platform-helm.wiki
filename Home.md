@@ -5,7 +5,7 @@ This page targets the wiki related to Camunda Helm chart internals.
 # Topics
 - [Breaking Changes](https://github.com/camunda/camunda-platform-helm/wiki/Breaking-Changes-and-Deprecation-Policy)
 - [Code Style](https://github.com/camunda/camunda-platform-helm/wiki/code-style)
-- [Contribution and Collaboration](https://github.com/camunda/camunda-platform-helm/wiki/contribution-and-collaboration)
+- [Collaboration Guidelines](https://github.com/camunda/camunda-platform-helm/wiki/Collaboration-Guidelines)
 - [Release Process](https://github.com/camunda/camunda-platform-helm/wiki/release-process)
 - [Github Actions Worklfows](https://github.com/camunda/camunda-platform-helm/wiki/gitHub-actions-workflows)
 
