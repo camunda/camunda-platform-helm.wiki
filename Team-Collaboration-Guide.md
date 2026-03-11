@@ -1,4 +1,4 @@
-# Contribution and Collaboration Guidelines
+# Team Collaboration Guidelines
 
 The Camunda Helm Chart is the integration point between the Camunda application components and Kubernetes. To maintain consistency, reliability, and ownership boundaries, contributions from application teams should follow a structured collaboration process. This ensures all configuration, feature, and bug-fix changes align with established review, testing, and documentation standards.
 
@@ -10,6 +10,8 @@ App teams are expected to contribute directly when changes primarily affect thei
 - Additions of new configuration properties to values.yaml or related templates.
    - Note: With 8.9+, applications should be configured per default via the [_\<component>.extraConfiguration_](https://docs.camunda.io/docs/next/self-managed/deployment/helm/configure/application-configs/#componentnameextraconfiguration) key.
 - Adding or updating secret references (for example, credential or endpoint configurations).
+
+_Read our [contribution guide](https://github.com/camunda/camunda-platform-helm/blob/main/CONTRIBUTING.md) to learn how to contribute._
 
 Larger architectural or user-facing changes, such as new components or features that affect multiple components, should always be designed and implemented in collaboration with the Distribution team.
 
